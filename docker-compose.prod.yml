@@ -1,0 +1,59 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: my-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secret123
+      POSTGRES_DB: mydb
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend-user:
+    build: ./backend-user-v2
+    container_name: backend-user
+    restart: always
+    ports:
+      - "4003:4003"
+    volumes:
+      - ./backend-user-v2:/app
+    command: sh -c "npx prisma generate && npm start"
+    depends_on:
+      - postgres
+    environment:
+      # ✅ Use the *service name* "postgres" (not host.docker.internal)
+      - DATABASE_URL=postgresql://admin:secret123@host.docker.internal:5432/mydb
+      - JWT_SECRET=supersecret123
+      - PORT=4003
+
+  api-gateway:
+    build: ./api-gateway-v2
+    container_name: api-gateway
+    restart: always
+    ports:
+      - "5002:5002"
+    depends_on:
+      - backend-user
+    environment:
+      # ✅ The backend service name (Docker network DNS)
+      - USER_SERVICE_URL=http://backend-user:4003
+      - PORT=5002
+
+  frontend:
+    build: ./Inspinia-v2
+    container_name: frontend
+    restart: always
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api-gateway
+    environment:
+      # ✅ Frontend uses internal URL to talk to API gateway
+      - NEXT_PUBLIC_API_URL=http://api-gateway:5002
+      - PORT=3000
+
+volumes:
+  pgdata: {}
