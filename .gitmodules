@@ -1,0 +1,9 @@
+[submodule "frontend"]
+	path = frontend
+	url = https://gitlab.com/myopensoft/frontend_boilerplate.git
+[submodule "backend"]
+	path = backend
+	url = https://gitlab.com/myopensoft/backend_boilerplate.git
+[submodule "api-gateway"]
+	path = api-gateway
+	url = https://gitlab.com/myopensoft/api-gateway_boilerplate.git
