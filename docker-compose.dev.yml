@@ -14,14 +14,14 @@ services:
 
   backend-user:
     build:
-      context: ./backend-user-v2
+      context: ./backend-user
       dockerfile: Dockerfile.dev
     container_name: backend-user
     restart: always
     ports:
       - "4003:4003"
     volumes:
-      - ./backend-user-v2:/app
+      - ./backend-user:/app
     command: sh -c "npx prisma generate && npm start"
     depends_on:
       - postgres
@@ -34,7 +34,7 @@ services:
 
   api-gateway:
     build:
-      context: ./api-gateway-v2
+      context: ./api-gateway
       dockerfile: Dockerfile.dev
     container_name: api-gateway
     restart: always
@@ -54,7 +54,7 @@ services:
 
   frontend:
     build:
-      context: ./Inspinia-v2
+      context: ./frontend
       dockerfile: Dockerfile.dev
     container_name: frontend
     restart: always

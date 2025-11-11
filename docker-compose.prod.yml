@@ -13,13 +13,13 @@ services:
       - pgdata:/var/lib/postgresql/data
 
   backend-user:
-    build: ./backend-user-v2
+    build: ./backend-user
     container_name: backend-user
     restart: always
     ports:
       - "4003:4003"
     volumes:
-      - ./backend-user-v2:/app
+      - ./backend-user:/app
     command: sh -c "npx prisma generate && npm start"
     depends_on:
       - postgres
@@ -30,7 +30,7 @@ services:
       - PORT=4003
 
   api-gateway:
-    build: ./api-gateway-v2
+    build: ./api-gateway
     container_name: api-gateway
     restart: always
     ports:
@@ -43,7 +43,7 @@ services:
       - PORT=5002
 
   frontend:
-    build: ./Inspinia-v2
+    build: ./frontend
     container_name: frontend
     restart: always
     ports:
