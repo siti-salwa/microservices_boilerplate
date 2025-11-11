@@ -1,7 +1,7 @@
 [submodule "frontend"]
 	path = frontend
 	url = https://gitlab.com/myopensoft/frontend_boilerplate.git
-[submodule "backend"]
+[submodule "backend-user"]
 	path = backend-user
 	url = https://gitlab.com/myopensoft/backend-user_boilerplate.git
 [submodule "api-gateway"]
