@@ -24,7 +24,7 @@ services:
     depends_on:
       - postgres
     environment:
-      # ✅ Use the *service name* "postgres" (not host.docker.internal)
+      # Use the *service name* "postgres" (not host.docker.internal)
       - DATABASE_URL=postgresql://admin:secret123@host.docker.internal:5432/mydb
       - JWT_SECRET=supersecret123
       - PORT=4003
@@ -38,7 +38,7 @@ services:
     depends_on:
       - backend-user
     environment:
-      # ✅ The backend service name (Docker network DNS)
+      # The backend service name (Docker network DNS)
       - USER_SERVICE_URL=http://backend-user:4003
       - PORT=5002
 
@@ -51,7 +51,7 @@ services:
     depends_on:
       - api-gateway
     environment:
-      # ✅ Frontend uses internal URL to talk to API gateway
+      # Frontend uses internal URL to talk to API gateway
       - NEXT_PUBLIC_API_URL=http://api-gateway:5002
       - PORT=3000
 
