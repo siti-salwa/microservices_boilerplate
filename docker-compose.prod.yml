@@ -1,42 +1,48 @@
 services:
   postgres:
     image: postgres:16
-    container_name: postgres
+    container_name: postgres-prod
     restart: always
     environment:
-      POSTGRES_USER: sitiuser
-      POSTGRES_PASSWORD: "[postgresforsitisalwa]"
-      POSTGRES_DB: sitidb
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secret123
+      POSTGRES_DB: mydb
     ports:
-      - "5432:5432"
+      - "5434:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-
 
   backend-user:
     build:
       context: ./backend-user
       dockerfile: Dockerfile.prod
-    container_name: backend-user
+    container_name: backend-user-prod
     restart: always
     ports:
       - "4003:4003"
-    volumes:
-      - ./backend-user:/app
-    command: sh -c "npx prisma generate && npm start"
     depends_on:
       - postgres
     environment:
-      - DATABASE_URL=postgresql://sitiuser:%5Bpostgresforsitisalwa%5D@137.59.109.132:5432/sitidb
+      # Use local Docker PostgreSQL (production)
+      - DATABASE_URL=postgresql://admin:secret123@postgres:5432/mydb
       - FRONTEND_URL=http://localhost:3000
       - JWT_SECRET=supersecret123
       - PORT=4003
+      # SMTP Configuration (Update with production SMTP for real email sending)
+      # For production, consider using Brevo instead of Mailtrap
+      - SMTP_HOST=sandbox.smtp.mailtrap.io
+      - SMTP_PORT=2525
+      - SMTP_USER=94967db0f572f1
+      - SMTP_PASS=5f62569058eaf2
+      - SMTP_FROM=noreply@yourapp.com
+      - SMTP_SECURE=false
+    command: sh -c "npx prisma generate && npx prisma migrate deploy && npm start"
 
   api-gateway:
     build:
       context: ./api-gateway
       dockerfile: Dockerfile.prod
-    container_name: api-gateway
+    container_name: api-gateway-prod
     restart: always
     ports:
       - "5002:5002"
@@ -46,27 +52,21 @@ services:
       - USER_SERVICE_URL=http://backend-user:4003
       - PORT=5002
       - NODE_ENV=production
-    command: npm start
 
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile.prod
-    container_name: frontend
+    container_name: frontend-prod
     restart: always
     ports:
       - "3000:3000"
     depends_on:
       - api-gateway
     environment:
-      - NEXT_PUBLIC_API_URL=http://api-gateway:5002
+      # For production, use your actual domain
+      - NEXT_PUBLIC_API_URL=http://localhost:5002
       - PORT=3000
 
 volumes:
   pgdata: {}
-
-#       - NEXT_PUBLIC_API_URL=http://localhost:5002
-#       - PORT=3000
-
-# volumes:
-#   pgdata: {}
